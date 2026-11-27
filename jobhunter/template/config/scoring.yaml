@@ -1,0 +1,39 @@
+# Each job gets five sub-scores (0-10) plus a one-line reason each. Overall = weighted average.
+# Weights must add up to 1.0. Setup asks which matters most to you and adjusts them.
+weights:
+  company_potential: 0.30
+  role_fit: 0.30
+  culture: 0.14
+  location: 0.13
+  salary_fit: 0.13
+
+rubric:
+  company_potential:
+    description: "Growth and stability: funding stage and recent rounds, revenue/headcount growth, market position, profitability, layoffs in the last 12 months, quality of investors."
+    10: "Category leader or fast-growing, well-funded company (hiring broadly), strong brand on a CV"
+    5: "Stable but slow, or early-stage with unclear funding"
+    0: "Recent mass layoffs, distress signals, or very weak company"
+  role_fit:
+    description: "Match between the posting's requirements and VERIFIED facts in profile/master_profile.md, plus whether the role moves the candidate toward their target lanes."
+    10: "Meets nearly all must-haves; seniority matches; clear lane match"
+    5: "Meets about half the must-haves, or a stretch on years/tools"
+    0: "Lacks a core requirement (a required license, far more years, a must-have tool)"
+  culture:
+    description: "Signals from the company site, LinkedIn, review sites and news, measured against what the candidate said they want (see master_profile.md -> Job-search preferences)."
+    10: "Strong positive signals that match the candidate's preferences"
+    5: "Neutral / unknown"
+    0: "Clear negative signals (toxic reviews, extreme hours)"
+  location:
+    description: "Commute from the candidate's home (config/search.yaml -> locations) plus the remote/hybrid policy."
+    10: "Home area, or remote / hybrid with 2+ home days"
+    7: "Comfortable commute"
+    4: "Long commute, partly offset by hybrid"
+    0: "Outside the acceptable area and not remote"
+  salary_fit:
+    description: "Likelihood the role pays the target (screening_answers.yaml -> salary_target), never below salary_minimum. Use posting info, company size/stage, role level and market benchmarks."
+    10: "Very likely at or above target"
+    6: "Likely between minimum and target"
+    3: "Likely at the minimum at best"
+    0: "Likely below the minimum: do not apply"
+
+tie_breakers: ["role_fit", "company_potential", "date_posted"]

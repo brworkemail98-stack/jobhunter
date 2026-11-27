@@ -1,0 +1,64 @@
+# JobHunter search settings. Filled in by the setup interview; edit any time (or ask Claude to).
+# Values in <angle brackets> are placeholders that setup replaces.
+
+daily_target_submitted: 3          # applications prepared per run (start small; raise once quality is proven)
+run_days: [Monday, Tuesday, Wednesday, Thursday, Friday]   # days the scheduled run works
+max_candidates_reviewed_per_run: 60   # list cards collected across all searches (cheap)
+min_overall_score_to_apply: 6.5       # out of 10, see scoring.yaml
+
+screening:
+  quick_threshold: 7.0          # scripts/quick_screen.py score (0-10) needed for deep research + full scoring
+  max_deep_per_run: 6           # deep-researched jobs per run (about 2x daily_target_submitted)
+  min_per_lane: 1               # reserve deep slots so every lane gets looked at
+  unknown_lane_years: 1         # years assumed for a lane with no confirmed figure
+  external_apply_min_score: 8.0 # jobs WITHOUT LinkedIn Easy Apply: apply on the company site only at or above this
+  referral_min_score: 7.0       # any job at a company where you have a 1st-degree connection qualifies at or above this
+  network_search: true          # also look at LinkedIn's "jobs at companies where you have connections"
+
+filters:
+  easy_apply_only: false             # true = never apply on company sites
+  date_posted: past_24_hours         # widened to past_week automatically when too few jobs qualify
+  experience_levels: [Associate, Mid-Senior level]   # LinkedIn levels: Internship, Entry level, Associate, Mid-Senior level, Director, Executive
+  workplace: [On-site, Hybrid, Remote]
+  country: "<country>"
+  linkedin_geo_id: "<geoId>"         # LinkedIn's location id for the search area (setup looks it up)
+
+locations:                           # used by quick_screen.py (case-insensitive substring match on the job location)
+  top: []                            # home city and nearest towns (best score)
+  good: []                           # comfortable commute
+  far: []                            # acceptable, better if hybrid
+  reject: []                         # never, unless the job is remote
+  country_level_names: []            # how postings name just the country or region, e.g. "united kingdom"
+
+# Lanes = the kinds of role you're targeting. 1-5 lanes. Each lane:
+#   label: display name
+#   keywords: LinkedIn search terms
+#   title_words: lowercase words that mark a job title as this lane (defaults to keywords)
+#   years_key: the key in screening_answers.yaml -> years_experience holding your years for this lane
+lanes:
+  example_lane:
+    label: "<Lane name>"
+    keywords: ["<Job title 1>", "<Job title 2>"]
+    title_words: ["<job title 1>", "<job title 2>"]
+    years_key: example_lane
+
+generic_title_words: ["analyst", "manager", "specialist", "coordinator", "associate", "lead"]   # partial credit for near-miss titles
+skills_keywords: []                  # lowercase skills/tools from your profile; job text matching these scores higher
+cv_section_headers: ["SUMMARY", "EXPERIENCE", "EDUCATION", "SKILLS"]   # must match the headings in your base CV exactly
+
+skip_if_title_contains: ["Intern", "Student", "VP", "Head of", "Director"]
+skip_if_requires: ["10+ years"]
+excluded_companies: []               # current employer, companies you never want to work for
+allow_multiple_roles_same_company: true
+
+# Target-company watchlist: each run checks these careers boards for matching roles and adds them as
+# "External Lead" rows for you to look at. Unknown ats/token: the first run finds the careers board,
+# writes ats + token/url back here, then fetches it.
+#   greenhouse: https://boards-api.greenhouse.io/v1/boards/<token>/jobs?content=true
+#   lever:      https://api.lever.co/v0/postings/<token>?mode=json
+#   ashby:      https://api.ashbyhq.com/posting-api/job-board/<token>?includeCompensation=true
+#   other:      the careers page URL
+watchlist: []
+#  - {company: "Example Corp"}
+#  - {company: "Example Corp", ats: greenhouse, token: "examplecorp"}
+max_external_leads_per_run: 10

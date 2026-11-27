@@ -1,0 +1,9 @@
+# How JobHunter is wired up on this computer. Filled in by setup.
+project_path: null          # absolute path of this JobHunter folder on your computer
+email_provider: null        # gmail | outlook
+email_label: "JobHunter"    # label/category applied to job emails in your inbox
+run_time_local: null        # e.g. "03:30"; the scheduled task fires then
+timezone: null              # IANA name, e.g. "Europe/London"
+submit_mode: review         # review = runs stop on each application's review page and leave it open for you
+                            # (you click Submit). Claude submits only when you say so in a chat session.
+setup_completed: null       # date setup finished

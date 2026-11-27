@@ -1,0 +1,5 @@
+{
+ "run_status": "SETUP",
+ "last_run": null,
+ "notes": "SETUP = setup not finished, no runs. READY_FOR_REVIEW = runs prepare applications and leave them open on the review page. PAUSED = prepare files only, no forms. PAUSED_LINKEDIN_WARNING = set automatically when LinkedIn shows a warning; clear it yourself after checking your account."
+}

@@ -1,0 +1,10 @@
+{
+  "name": "jobhunter",
+  "version": "0.1.0",
+  "description": "Job-search assistant: interviews you, builds your profile from your CV, then finds LinkedIn jobs that fit, tailors a CV and cover letter for each, fills the application for you to submit, tracks replies from your inbox, and preps you for interviews.",
+  "author": {
+    "name": "JobHunter"
+  },
+  "license": "MIT",
+  "keywords": ["job search", "linkedin", "cv", "cover letter", "applications", "interview prep"]
+}

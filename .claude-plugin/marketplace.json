@@ -1,0 +1,11 @@
+{
+  "name": "jobhunter",
+  "owner": { "name": "JobHunter" },
+  "plugins": [
+    {
+      "name": "jobhunter",
+      "source": "./jobhunter",
+      "description": "Job-search assistant: interviews you, builds your profile from your CV, finds LinkedIn jobs that fit, tailors a CV and cover letter for each, fills the application for you to submit, tracks replies, and preps you for interviews."
+    }
+  ]
+}

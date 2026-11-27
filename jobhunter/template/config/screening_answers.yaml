@@ -1,0 +1,50 @@
+# Answers for application screening questions. Filled in by the setup interview.
+# null = NOT CONFIRMED. If a form requires a null field, the job is skipped and the question is logged
+# for you to answer. Claude never guesses these.
+
+contact:
+  first_name: null
+  last_name: null
+  email: null              # the address applications should use
+  phone_country_code: null # e.g. "+44"
+  phone: null
+  city: null
+  country: null
+  linkedin: null           # linkedin.com/in/...
+  website: null            # portfolio / personal site, optional
+
+notice_period: null                  # e.g. "30 days"
+salary_currency: null                # e.g. "GBP", "USD", "EUR"
+salary_period: null                  # monthly | yearly
+salary_target: null                  # what you aim for
+salary_minimum: null                 # never accept/answer below this
+expected_salary_rule: "ask"          # ask = log a question each time | fixed = always give salary_target | research = market benchmark for the role, never below salary_minimum
+
+willing_to_relocate: null
+onsite_days_ok: null                 # max days a week in the office you accept, 0-5
+drivers_license: null
+has_car: null
+work_authorization: {}               # country: true/false, e.g. {"United Kingdom": true, "United States": false}
+requires_sponsorship: {}             # country: true/false
+
+languages: {}                        # e.g. {English: Native, Spanish: Professional}
+
+education:
+  degree: null
+  school: null
+  graduation_year: null
+  gpa: null                          # only given if a form requires it to continue
+
+years_experience:                    # one key per lane years_key in search.yaml, plus common tool questions
+  total_professional: null
+  excel: null
+  sql: null
+  python: null
+
+military_service_completed: null     # leave null if not applicable
+gender_or_demographic_questions: "Prefer not to say / decline where possible"
+how_did_you_hear: "LinkedIn"
+
+experience_not_held: "Answer honestly. If the field allows text, add one line bridging to real adjacent experience from master_profile.md. Yes/No only: answer No and still apply."
+
+never_mention: []                    # things that must never appear in any application (e.g. a client name, a past employer detail)

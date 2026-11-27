@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JobHunter</title>
+<style>
+  :root{
+    --bg:#F5F6F8; --surface:#FFFFFF; --ink:#141A26; --ink-2:#4A5365; --muted:#8A93A6; --line:#E4E7EC; --line-2:#EEF0F3;
+    --accent:#2B4C9B; --accent-soft:#E9EEF8; --good:#1F7A4D; --good-soft:#E3F3EA; --warn:#9A6200; --warn-soft:#FFF3DC;
+    --bad:#A93838; --bad-soft:#F8E6E6; --grey-soft:#F0F1F4;
+    --radius:10px; --shadow:0 1px 2px rgba(20,26,38,.04),0 1px 1px rgba(20,26,38,.03);
+    --font: "Segoe UI", -apple-system, system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0F131A; --surface:#171C25; --ink:#E8EBF1; --ink-2:#B3BACA; --muted:#7D879B; --line:#272E3B; --line-2:#202733;
+      --accent:#8FA9E8; --accent-soft:#1E2840; --good:#5CC38D; --good-soft:#15291F; --warn:#E3B45C; --warn-soft:#2E2414;
+      --bad:#E58A8A; --bad-soft:#2E1A1C; --grey-soft:#1E2430; }
+  }
+  *{box-sizing:border-box} html,body{margin:0}
+  body{font-family:var(--font); background:var(--bg); color:var(--ink); font-size:14px; line-height:1.45; -webkit-font-smoothing:antialiased}
+  a{color:var(--accent); text-decoration:none} a:hover{text-decoration:underline}
+  .wrap{max-width:1360px; margin:0 auto; padding:28px 32px 64px}
+  header{display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:24px}
+  h1{font-size:22px; font-weight:650; margin:0; letter-spacing:-.01em}
+  .sub{color:var(--muted); font-size:13px; margin-top:4px}
+  .pill{display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap}
+  .pill .dot{width:6px; height:6px; border-radius:50%; background:currentColor}
+  .p-good{background:var(--good-soft); color:var(--good)} .p-warn{background:var(--warn-soft); color:var(--warn)}
+  .p-bad{background:var(--bad-soft); color:var(--bad)} .p-accent{background:var(--accent-soft); color:var(--accent)}
+  .p-grey{background:var(--grey-soft); color:var(--ink-2)}
+  nav.tabs{display:flex; gap:4px; border-bottom:1px solid var(--line); margin-bottom:24px}
+  nav.tabs button{background:none; border:0; font:inherit; color:var(--ink-2); padding:10px 14px; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; font-weight:550}
+  nav.tabs button.on{color:var(--ink); border-color:var(--accent)}
+  nav.tabs .count{color:var(--muted); font-weight:500; margin-left:4px}
+  .grid{display:grid; gap:16px}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr)); margin-bottom:16px}
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow)}
+  .kpi{padding:16px 18px}
+  .kpi .label{color:var(--ink-2); font-size:12px; font-weight:550}
+  .kpi .value{font-size:28px; font-weight:650; letter-spacing:-.02em; margin-top:6px; font-variant-numeric:tabular-nums}
+  .kpi .hint{color:var(--muted); font-size:12px; margin-top:2px}
+  .two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); margin-bottom:16px}
+  .card h2{font-size:14px; font-weight:650; margin:0} .card .head{display:flex; justify-content:space-between; align-items:center; padding:14px 18px; border-bottom:1px solid var(--line-2)}
+  .card .body{padding:16px 18px}
+  .muted{color:var(--muted)} .small{font-size:12px}
+  /* funnel */
+  .funnel{display:flex; flex-direction:column; gap:10px}
+  .frow{display:grid; grid-template-columns:150px 1fr 44px; align-items:center; gap:12px}
+  .frow .name{color:var(--ink-2); font-size:13px}
+  .fbar{height:18px; background:var(--line-2); border-radius:4px; overflow:hidden}
+  .fbar span{display:block; height:100%; background:var(--accent); border-radius:0 4px 4px 0; min-width:2px}
+  .frow .n{text-align:right; font-variant-numeric:tabular-nums; font-weight:600}
+  /* bars */
+  .chart{position:relative}
+  .chart svg{display:block; width:100%; height:170px}
+  .tip{position:absolute; pointer-events:none; background:var(--ink); color:var(--surface); padding:6px 9px; border-radius:6px; font-size:12px; white-space:nowrap; transform:translate(-50%,-110%); opacity:0; transition:opacity .08s}
+  /* lists */
+  .list{list-style:none; margin:0; padding:0}
+  .list li{display:flex; gap:12px; align-items:flex-start; padding:11px 0; border-bottom:1px solid var(--line-2)}
+  .list li:last-child{border-bottom:0}
+  .list .grow{flex:1; min-width:0}
+  table.mini{width:100%; border-collapse:collapse; font-size:13px} table.mini td,table.mini th{padding:7px 6px; border-bottom:1px solid var(--line-2); text-align:center} table.mini td:first-child{text-align:left; font-weight:600}
+  .list .t{font-weight:600} .list .d{color:var(--ink-2); font-size:13px}
+  .date{font-variant-numeric:tabular-nums; color:var(--ink-2); font-size:12px; white-space:nowrap}
+  .empty{color:var(--muted); padding:18px 0; text-align:center; font-size:13px}
+  /* table */
+  .toolbar{display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding:12px 18px; border-bottom:1px solid var(--line-2)}
+  .toolbar input,.toolbar select{font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:7px 10px}
+  .toolbar input{width:260px}
+  table{width:100%; border-collapse:collapse}
+  th{text-align:left; font-size:12px; font-weight:600; color:var(--ink-2); padding:10px 14px; border-bottom:1px solid var(--line); cursor:pointer; user-select:none; white-space:nowrap; background:var(--surface); position:sticky; top:0}
+  th.num, td.num{text-align:right}
+  td{padding:11px 14px; border-bottom:1px solid var(--line-2); vertical-align:middle}
+  tbody tr{cursor:pointer} tbody tr:hover{background:var(--bg)}
+  td .co{font-weight:600} td .ro{color:var(--ink-2); font-size:13px}
+  .score{display:inline-flex; align-items:center; gap:8px; font-variant-numeric:tabular-nums; font-weight:600}
+  .score i{display:block; width:46px; height:6px; border-radius:3px; background:var(--line-2); position:relative; overflow:hidden}
+  .score i b{position:absolute; inset:0 auto 0 0; background:var(--accent); border-radius:3px}
+  /* kanban */
+  .board{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px}
+  .col{background:var(--grey-soft); border-radius:var(--radius); padding:10px; min-height:120px}
+  .col h3{font-size:12px; font-weight:650; color:var(--ink-2); margin:4px 4px 10px; display:flex; justify-content:space-between}
+  .kc{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:8px; cursor:pointer}
+  .kc:hover{border-color:var(--accent)}
+  .kc .co{font-weight:600; font-size:13px} .kc .ro{color:var(--ink-2); font-size:12px; margin-top:2px}
+  .kc .meta{display:flex; justify-content:space-between; margin-top:8px; font-size:12px; color:var(--muted)}
+  /* research cards */
+  .rgrid{grid-template-columns:repeat(auto-fill,minmax(380px,1fr))}
+  .rcard .body ul{margin:8px 0 0; padding-left:18px} .rcard .body li{margin:3px 0}
+  .btn{font:inherit; font-size:13px; font-weight:600; border:1px solid var(--line); background:var(--surface); color:var(--ink); padding:7px 12px; border-radius:8px; cursor:pointer}
+  .btn:hover{border-color:var(--accent); color:var(--accent)}
+  .btn.primary{background:var(--accent); border-color:var(--accent); color:#fff}
+  /* drawer */
+  .scrim{position:fixed; inset:0; background:rgba(15,19,26,.35); opacity:0; pointer-events:none; transition:opacity .15s}
+  .scrim.on{opacity:1; pointer-events:auto}
+  .drawer{position:fixed; top:0; right:0; bottom:0; width:min(760px,100vw); background:var(--surface); border-left:1px solid var(--line); transform:translateX(100%); transition:transform .2s ease; overflow:auto; z-index:5}
+  .drawer.on{transform:none}
+  .drawer .dh{position:sticky; top:0; background:var(--surface); border-bottom:1px solid var(--line); padding:18px 24px; display:flex; justify-content:space-between; gap:16px; z-index:2}
+  .drawer .dh h2{font-size:18px; margin:0} .drawer .db{padding:20px 24px 48px}
+  .x{background:none; border:0; font-size:22px; line-height:1; color:var(--ink-2); cursor:pointer; padding:4px 8px}
+  .facts{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 20px; margin:4px 0 20px}
+  .facts .k{color:var(--muted); font-size:12px} .facts .v{font-weight:550}
+  .section{margin:22px 0 8px; font-size:13px; font-weight:650; color:var(--ink-2); text-transform:none}
+  .subscores{display:grid; grid-template-columns:150px 1fr 36px; gap:8px 12px; align-items:center; font-size:13px}
+  .subscores .fbar{height:8px}
+  .files a{display:inline-block; margin:0 8px 8px 0; padding:6px 10px; border:1px solid var(--line); border-radius:8px; font-size:12px; color:var(--ink)}
+  .files a:hover{border-color:var(--accent); color:var(--accent); text-decoration:none}
+  .timeline{list-style:none; padding:0; margin:0; border-left:2px solid var(--line); margin-left:6px}
+  .timeline li{position:relative; padding:0 0 14px 18px} .timeline li::before{content:""; position:absolute; left:-6px; top:5px; width:10px; height:10px; border-radius:50%; background:var(--surface); border:2px solid var(--accent)}
+  pre.letter{white-space:pre-wrap; font-family:var(--font); background:var(--bg); border:1px solid var(--line-2); border-radius:8px; padding:14px 16px; margin:0; font-size:13px}
+  .md h1{font-size:18px; margin:6px 0 6px} .md h2{font-size:15px; margin:22px 0 8px; padding-top:14px; border-top:1px solid var(--line-2)}
+  .md h3{font-size:14px; margin:16px 0 6px} .md p{margin:8px 0} .md ul{padding-left:20px; margin:6px 0} .md li{margin:3px 0}
+  .md table{margin:10px 0; font-size:13px} .md th,.md td{border:1px solid var(--line); padding:6px 9px; position:static; cursor:default}
+  .md code{background:var(--bg); padding:1px 5px; border-radius:4px; font-size:12px}
+  .banner{display:flex; gap:12px; align-items:center; padding:12px 16px; border-radius:var(--radius); margin-bottom:16px; font-weight:550}
+  .hidden{display:none !important}
+  @media (max-width:1100px){ .kpis{grid-template-columns:repeat(3,1fr)} .two{grid-template-columns:1fr} .board{grid-template-columns:repeat(2,1fr)} .facts{grid-template-columns:repeat(2,1fr)} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>JobHunter</h1>
+      <div class="sub" id="updated"></div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center"><a class="btn" href="../tracker/JobHunter_Tracker.xlsx" title="Opens the Excel tracker (keep it closed while a run is working)">Open Excel tracker</a><a class="btn" href="../Applications/">Application folders</a><div id="runstate"></div></div>
+  </header>
+
+  <div id="banner"></div>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="overview" class="on">Overview</button>
+    <button data-tab="pipeline">Pipeline</button>
+    <button data-tab="applications">Applications <span class="count" id="c-apps"></span></button>
+    <button data-tab="research">Next-step research <span class="count" id="c-res"></span></button>
+    <button data-tab="questions">Questions for you <span class="count" id="c-q"></span></button>
+    <button data-tab="runs">Run log</button>
+  </nav>
+
+  <!-- OVERVIEW -->
+  <section data-panel="overview">
+    <div class="grid kpis" id="kpis"></div>
+    <div class="grid two">
+      <div class="card">
+        <div class="head"><h2>Applications submitted · last 14 days</h2><span class="muted small" id="target-note"></span></div>
+        <div class="body chart" id="daily"></div>
+      </div>
+      <div class="card">
+        <div class="head"><h2>Funnel</h2><span class="muted small">all applications</span></div>
+        <div class="body"><div class="funnel" id="funnel"></div></div>
+      </div>
+      <div class="card" style="grid-column:1/-1">
+        <div class="head"><h2>Where things stand (email)</h2><span class="muted small">receipt · in review · reply</span></div>
+        <div class="body"><div class="funnel" id="stand"></div></div>
+      </div>
+    </div>
+    <div class="grid two">
+      <div class="card">
+        <div class="head"><h2>Coming up</h2><span class="muted small">next actions by date</span></div>
+        <div class="body"><ul class="list" id="upcoming"></ul></div>
+      </div>
+      <div class="card">
+        <div class="head"><h2>Recent movement</h2><span class="muted small">status changes</span></div>
+        <div class="body"><ul class="list" id="recent"></ul></div>
+      </div>
+    </div>
+    <div class="grid two">
+      <div class="card">
+        <div class="head"><h2>What's working</h2><span class="muted small" id="ins-note"></span></div>
+        <div class="body"><table class="mini" id="ins-lanes"></table></div>
+      </div>
+      <div class="card">
+        <div class="head"><h2>Suggestions from the learning review</h2><span class="muted small">Claude proposes, you decide</span></div>
+        <div class="body"><ul class="list" id="ins-sugg"></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PIPELINE -->
+  <section data-panel="pipeline" class="hidden">
+    <div class="board" id="board"></div>
+    <p class="muted small" style="margin-top:14px">Closed (rejected, withdrawn, no response, skipped) are under Applications.</p>
+  </section>
+
+  <!-- APPLICATIONS -->
+  <section data-panel="applications" class="hidden">
+    <div class="card">
+      <div class="toolbar">
+        <input id="q" type="search" placeholder="Search company, role, location…">
+        <select id="f-status"><option value="">All statuses</option></select>
+        <select id="f-lane"><option value="">All lanes</option></select>
+        <select id="f-open"><option value="open">Open only</option><option value="">Open + closed</option></select>
+        <span class="muted small" id="tcount" style="margin-left:auto"></span>
+      </div>
+      <div style="overflow:auto">
+        <table>
+          <thead><tr>
+            <th data-k="Date Applied">Applied</th><th data-k="Company">Company · Role</th><th data-k="Lane">Lane</th>
+            <th data-k="Location">Location</th><th data-k="Status">Status</th><th data-k="Receipt">Email</th><th data-k="Overall Score" class="num">Score</th>
+            <th data-k="Next Action Date">Next action</th>
+          </tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESEARCH -->
+  <section data-panel="research" class="hidden">
+    <div class="grid rgrid" id="rgrid"></div>
+  </section>
+
+  <!-- QUESTIONS -->
+  <section data-panel="questions" class="hidden">
+    <div class="card">
+      <div class="head"><h2>Questions waiting for you</h2><span class="muted small">Answer in profile/open_questions.md or tell Claude in chat. Blocked jobs are retried after you answer.</span></div>
+      <div class="body"><ul class="list" id="qlist"></ul></div>
+    </div>
+  </section>
+
+  <!-- RUNS -->
+  <section data-panel="runs" class="hidden">
+    <div class="card"><div style="overflow:auto"><table>
+      <thead><tr><th>Run</th><th>Mode</th><th class="num">Reviewed</th><th class="num">Qualified</th><th class="num">Submitted</th><th class="num">Blocked</th><th class="num">Email updates</th><th>Warnings</th><th>Notes</th></tr></thead>
+      <tbody id="runbody"></tbody></table></div></div>
+  </section>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="dh"><div><h2 id="d-title"></h2><div class="sub" id="d-sub"></div></div><button class="x" id="d-close" aria-label="Close">×</button></div>
+  <div class="db" id="d-body"></div>
+</aside>
+
+<script src="data.js"></script>
+<script>if(window.JOBHUNTER_DATA&&window.JOBHUNTER_DATA.owner){document.title="JobHunter · "+window.JOBHUNTER_DATA.owner;}</script>
+<script>
+(function(){
+  const D = window.JOBHUNTER_DATA || {applications:[],history:[],questions:[],runs:[],state:{},advanced:[],statuses:[]};
+  const apps = D.applications || [];
+  const ADV = new Set(D.advanced || []);
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const num = v => (v===null||v===undefined||v==="") ? null : Number(v);
+  const today = new Date(); today.setHours(0,0,0,0);
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;  // local date, not UTC
+  const fmtDate = s => { if(!s) return "—"; const d=new Date(String(s).slice(0,10)+"T00:00:00"); return isNaN(d)?esc(s):d.toLocaleDateString("en-GB",{day:"numeric",month:"short"}); };
+  const CLOSED = new Set(["Rejected","Withdrawn","No Response","Accepted","Skipped"]);
+  const RESPONDED = new Set(["Viewed","In Review","Recruiter Screen","Interview","Home Assignment","Final Interview","Offer","Accepted","Rejected"]);
+  const REPLIED = new Set(["In Review","Recruiter Screen","Interview","Home Assignment","Final Interview","Offer","Accepted","Rejected"]);
+
+  function pillFor(st){
+    const m = {"Offer":"p-good","Accepted":"p-good","Recruiter Screen":"p-warn","Interview":"p-warn","Home Assignment":"p-warn","Final Interview":"p-warn",
+      "Rejected":"p-bad","Blocked - Needs Info":"p-bad","External Lead":"p-accent","Applied":"p-accent","Viewed":"p-accent","In Review":"p-accent"};
+    return `<span class="pill ${m[st]||"p-grey"}">${esc(st||"—")}</span>`;
+  }
+  function scoreCell(v){ v=num(v); if(v===null) return '<span class="muted">—</span>';
+    return `<span class="score">${v.toFixed(1)}<i><b style="width:${Math.max(0,Math.min(100,v*10))}%"></b></i></span>`; }
+
+  // email pipeline stage: receipt -> in review -> reply
+  const SCREEN = new Set(["Recruiter Screen","Interview","Home Assignment","Final Interview","Offer","Accepted"]);
+  function stageOf(a){
+    const st=a.Status||"";
+    if(["Skipped","External Lead","Blocked - Needs Info","Withdrawn"].includes(st)) return "Not sent";
+    if(st==="Rejected") return "Rejected";
+    if(SCREEN.has(st)) return "Interviewing";
+    if(st==="In Review"||st==="Viewed") return "In review";
+    if(st==="No Response") return "No response (30d+)";
+    if(/referral/i.test(a.Receipt||"")) return "With referral";
+    if(a.Receipt) return "Receipt confirmed";
+    return "Sent, no receipt";
+  }
+  const STAGES=[["Sent, no receipt","p-bad"],["Receipt confirmed","p-accent"],["With referral","p-accent"],["In review","p-accent"],["Interviewing","p-warn"],["Rejected","p-bad"],["No response (30d+)","p-grey"]];
+  const STAGE_CLS=Object.fromEntries(STAGES);
+  function stagePill(a){ const s=stageOf(a); return `<span class="pill ${STAGE_CLS[s]||"p-grey"}">${esc(s)}</span>`; }
+
+  // header
+  $("#updated").textContent = D.generated ? `${D.owner ? D.owner + " · " : ""}updated ${D.generated}` : "No data yet. Run scripts/tracker.py export";
+  const rs = (D.state && D.state.run_status) || "ACTIVE";
+  $("#runstate").innerHTML = (rs==="ACTIVE"||rs==="READY_FOR_REVIEW") ? `<span class="pill p-good"><span class="dot"></span>Daily run on · you click Submit</span>`
+    : `<span class="pill p-bad"><span class="dot"></span>${esc(rs.replace(/_/g," ").toLowerCase())}</span>`;
+  if (rs.startsWith("PAUSED_LINKEDIN")) $("#banner").innerHTML = `<div class="banner p-bad">LinkedIn showed a warning on the last run. Submitting is paused (prep only) until you clear it in logs/state.json.</div>`;
+
+  // tabs
+  document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+    document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on", x===b));
+    document.querySelectorAll("[data-panel]").forEach(p=>p.classList.toggle("hidden", p.dataset.panel!==b.dataset.tab));
+  });
+
+  // KPIs
+  const submitted = apps.filter(a => !["Blocked - Needs Info","Skipped","External Lead"].includes(a.Status));
+  const leads = apps.filter(a => a.Status==="External Lead");
+  const wk = new Date(today); wk.setDate(wk.getDate()-6);
+  const thisWeek = submitted.filter(a => a["Date Applied"] && new Date(a["Date Applied"]+"T00:00:00") >= wk).length;
+  const replied = submitted.filter(a => REPLIED.has(a.Status)).length;
+  const inProcess = apps.filter(a => ADV.has(a.Status) && a.Status!=="Accepted").length;
+  const interviews = apps.filter(a => ["Interview","Home Assignment","Final Interview"].includes(a.Status)).length;
+  const offers = apps.filter(a => ["Offer","Accepted"].includes(a.Status)).length;
+  const openQ = (D.questions||[]).filter(q => q.Status!=="Answered");
+  const TARGET = +(D.daily_target||5), RUNDAYS = +(D.run_days_count||5);
+  const kpis = [
+    ["Applications sent", submitted.length, "all time"],
+    ["This week", thisWeek, `target ${TARGET*RUNDAYS} (${TARGET} a run day)`],
+    ["Receipt confirmed", submitted.filter(a=>a.Receipt).length+" / "+submitted.length, submitted.filter(a=>!a.Receipt).length+" without a receipt"],
+    ["Rejected", apps.filter(a=>a.Status==="Rejected").length, "replies saying no"],
+    ["Reply rate", submitted.length ? Math.round(100*replied/submitted.length)+"%" : "—", `${replied} replied`],
+    ["In process", inProcess, "screen or later"],
+    ["Interviews", interviews, offers ? `${offers} offer${offers>1?"s":""}` : "no offers yet"],
+    ["Questions for you", openQ.length, openQ.length ? "blocking applications" : "all clear"],
+  ];
+  $("#kpis").innerHTML = kpis.map(k=>`<div class="card kpi"><div class="label">${k[0]}</div><div class="value">${k[1]}</div><div class="hint">${k[2]}</div></div>`).join("");
+  $("#c-apps").textContent = apps.length; $("#c-q").textContent = openQ.length || "";
+
+  // daily bars (single series, hover tooltip)
+  (function(){
+    const days=[]; for(let i=13;i>=0;i--){ const d=new Date(today); d.setDate(d.getDate()-i); days.push(d); }
+    const counts = days.map(d => submitted.filter(a=>String(a["Date Applied"]||"").slice(0,10)===iso(d)).length);
+    const W=760,H=170,pl=28,pr=8,pt=12,pb=24, max=Math.max(TARGET+1,6,...counts), bw=(W-pl-pr)/days.length;
+    const y=v=>pt+(H-pt-pb)*(1-v/max);
+    let g=""; [0,5,10].filter(v=>v<=max).forEach(v=>{ g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line-2)"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`; });
+    g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(TARGET)}" y2="${y(TARGET)}" stroke="var(--muted)" stroke-dasharray="3 3"/>`;
+    let bars=""; days.forEach((d,i)=>{ const x=pl+i*bw+bw*.2, w=bw*.6, h=(H-pt-pb)-(y(counts[i])-pt), sat=d.getDay()===6;
+      if(counts[i]>0) bars+=`<path d="M${x},${H-pb} V${y(counts[i])+4} q0,-4 4,-4 h${w-8} q4,0 4,4 V${H-pb} Z" fill="var(--accent)"/>`;
+      bars+=`<rect x="${pl+i*bw}" y="${pt}" width="${bw}" height="${H-pt-pb}" fill="transparent" data-i="${i}"/>`;
+      bars+=`<text x="${pl+i*bw+bw/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="${sat?"var(--line)":"var(--muted)"}">${d.toLocaleDateString("en-GB",{day:"numeric"})}</text>`; });
+    $("#daily").innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Applications per day">${g}${bars}</svg><div class="tip" id="tip"></div>`;
+    $("#target-note").textContent = `dashed line = daily target (${TARGET})`;
+    const tip=$("#tip"), svg=$("#daily svg");
+    svg.querySelectorAll("rect[data-i]").forEach(r=>{
+      r.addEventListener("mousemove",e=>{ const i=+r.dataset.i, box=$("#daily").getBoundingClientRect();
+        tip.innerHTML=`${days[i].toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}<br><b>${counts[i]}</b> submitted`;
+        tip.style.left=(e.clientX-box.left)+"px"; tip.style.top=(e.clientY-box.top)+"px"; tip.style.opacity=1; });
+      r.addEventListener("mouseleave",()=>tip.style.opacity=0);
+    });
+  })();
+
+  // funnel (cumulative: reached at least this stage)
+  (function(){
+    const order=["Applied","Viewed","In Review","Recruiter Screen","Interview","Final Interview","Offer"];
+    const rank = s => ({"Applied":0,"Viewed":1,"In Review":2,"Recruiter Screen":3,"Interview":4,"Home Assignment":4,"Final Interview":5,"Offer":6,"Accepted":6})[s];
+    const hist = D.history||[];
+    const best = {};
+    submitted.forEach(a => { let r = rank(a.Status) ?? 0; hist.filter(h=>h.ID===a.ID).forEach(h=>{ const hr=rank(h.To); if(hr!==undefined) r=Math.max(r,hr); }); best[a.ID]=r; });
+    const total = submitted.length || 1;
+    $("#funnel").innerHTML = order.map((s,i)=>{ const n=Object.values(best).filter(r=>r>=i).length;
+      return `<div class="frow"><div class="name">${s}</div><div class="fbar"><span style="width:${100*n/total}%"></span></div><div class="n">${n}</div></div>`; }).join("")
+      + `<div class="muted small" style="margin-top:6px">Rejected: ${apps.filter(a=>a.Status==="Rejected").length} · No response: ${apps.filter(a=>a.Status==="No Response").length}</div>`;
+    // where things stand: every sent application in exactly one stage
+    const sent=apps.filter(a=>stageOf(a)!=="Not sent"); const tot=sent.length||1;
+    const rows=STAGES.map(([name,cls])=>{ const items=sent.filter(a=>stageOf(a)===name); return {name,cls,items}; }).filter(r=>r.items.length);
+    $("#stand").innerHTML = rows.map(r=>`<div class="frow" title="${esc(r.items.map(a=>a.Company).join(', '))}"><div class="name"><span class="pill ${r.cls}" style="font-size:11px">${esc(r.name)}</span></div><div class="fbar"><span style="width:${100*r.items.length/tot}%"></span></div><div class="n">${r.items.length}</div></div>`).join("")
+      + `<div class="muted small" style="margin-top:6px">${sent.length} sent · hover a row to see the companies. Updated from Outlook every run.</div>`;
+  })();
+
+  // upcoming
+  const up = apps.filter(a => a["Next Action"] && !CLOSED.has(a.Status))
+    .sort((a,b)=>String(a["Next Action Date"]||"9999").localeCompare(String(b["Next Action Date"]||"9999")))
+    .filter(a => ADV.has(a.Status) || a.Status==="Blocked - Needs Info" || a.Status==="External Lead" || (a["Next Action Date"] && new Date(a["Next Action Date"]+"T00:00:00") <= new Date(today.getTime()+3*864e5)))
+    .slice(0,8);
+  $("#upcoming").innerHTML = up.length ? up.map(a=>`<li data-id="${esc(a.ID)}" style="cursor:pointer"><div class="date">${fmtDate(a["Next Action Date"])}</div><div class="grow"><div class="t">${esc(a.Company)} <span class="muted" style="font-weight:400">· ${esc(a.Role)}</span></div><div class="d">${esc(a["Next Action"])}</div></div>${pillFor(a.Status)}</li>`).join("")
+    : `<li class="empty">Nothing due. Replies from companies will show here.</li>`;
+  const rec = (D.history||[]).filter(h=>h.From).slice(-8).reverse();
+  const byId = Object.fromEntries(apps.map(a=>[a.ID,a]));
+  $("#recent").innerHTML = rec.length ? rec.map(h=>{ const a=byId[h.ID]||{}; return `<li data-id="${esc(h.ID)}" style="cursor:pointer"><div class="date">${fmtDate(h.Date)}</div><div class="grow"><div class="t">${esc(a.Company||h.ID)}</div><div class="d">${esc(h.From)} → ${esc(h.To)}${h.Evidence?` · ${esc(h.Evidence)}`:""}</div></div></li>`; }).join("")
+    : `<li class="empty">No status changes yet.</li>`;
+
+  // pipeline board
+  const cols = [["Applied",["Applied"]],["Viewed / In review",["Viewed","In Review"]],["Recruiter screen",["Recruiter Screen"]],["Interviewing",["Interview","Home Assignment","Final Interview"]],["Offer",["Offer","Accepted"]]];
+  $("#board").innerHTML = cols.map(([name,sts])=>{ const items=apps.filter(a=>sts.includes(a.Status)).sort((a,b)=>(num(b["Overall Score"])||0)-(num(a["Overall Score"])||0));
+    return `<div class="col"><h3><span>${name}</span><span>${items.length}</span></h3>${items.map(a=>`<div class="kc" data-id="${esc(a.ID)}"><div class="co">${esc(a.Company)}</div><div class="ro">${esc(a.Role)}</div><div class="meta"><span>${fmtDate(a["Status Date"])}</span><span>${num(a["Overall Score"])!==null?num(a["Overall Score"]).toFixed(1):""}</span></div></div>`).join("")||'<div class="empty">—</div>'}</div>`; }).join("");
+
+  // applications table
+  const fs=$("#f-status"), fl=$("#f-lane");
+  (D.statuses||[]).forEach(s=>fs.insertAdjacentHTML("beforeend",`<option>${esc(s)}</option>`));
+  [...new Set(apps.map(a=>a.Lane).filter(Boolean))].sort().forEach(l=>fl.insertAdjacentHTML("beforeend",`<option>${esc(l)}</option>`));
+  let sortK="Date Applied", sortDir=-1;
+  function renderTable(){
+    const q=$("#q").value.toLowerCase().trim(), st=fs.value, ln=fl.value, open=$("#f-open").value;
+    let list=apps.filter(a=>(!st||a.Status===st)&&(!ln||a.Lane===ln)&&(!open||!CLOSED.has(a.Status))&&(!q||[a.Company,a.Role,a.Location,a.Notes].join(" ").toLowerCase().includes(q)));
+    list.sort((a,b)=>{ const x=a[sortK],y=b[sortK]; const nx=num(x),ny=num(y);
+      if(nx!==null&&ny!==null&&!isNaN(nx)&&!isNaN(ny)) return (nx-ny)*sortDir; return String(x??"").localeCompare(String(y??""))*sortDir; });
+    $("#tcount").textContent=`${list.length} shown`;
+    $("#tbody").innerHTML = list.length ? list.map(a=>`<tr data-id="${esc(a.ID)}"><td class="date">${fmtDate(a["Date Applied"])}</td><td><div class="co">${esc(a.Company)}</div><div class="ro">${esc(a.Role)}</div></td><td>${esc(a.Lane||"—")}</td><td>${esc(a.Location||"—")}${a["Work Model"]?`<div class="muted small">${esc(a["Work Model"])}</div>`:""}</td><td>${pillFor(a.Status)}</td><td>${stagePill(a)}<div class="muted small">${esc(a["Company Reply"]||a.Receipt||"")}</div></td><td class="num">${scoreCell(a["Overall Score"])}</td><td><div class="small">${esc(a["Next Action"]||"")}</div><div class="date">${a["Next Action Date"]?fmtDate(a["Next Action Date"]):""}</div></td></tr>`).join("")
+      : `<tr><td colspan="7" class="empty">No applications match.</td></tr>`;
+  }
+  ["#q","#f-status","#f-lane","#f-open"].forEach(s=>$(s).addEventListener("input",renderTable));
+  document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{ const k=th.dataset.k; sortDir = sortK===k ? -sortDir : -1; sortK=k; renderTable(); });
+  renderTable();
+
+  // research
+  const res = apps.filter(a=>ADV.has(a.Status));
+  $("#c-res").textContent = res.length || "";
+  function section(md, heading){ const m = md.split(/\n(?=## )/).find(s=>s.startsWith("## "+heading)); return m ? m.replace(/^## .*\n/,"") : ""; }
+  $("#rgrid").innerHTML = res.length ? res.map(a=>{ const md=a._research||""; const tldr=section(md,"TL;DR");
+    return `<div class="card rcard"><div class="head"><div><h2>${esc(a.Company)}</h2><div class="muted small">${esc(a.Role)}</div></div>${pillFor(a.Status)}</div>
+      <div class="body">${md ? `<div class="small muted">Next: ${esc(a["Next Action"]||"—")} ${a["Next Action Date"]?"· "+fmtDate(a["Next Action Date"]):""}</div><div class="md">${mdToHtml(tldr||"_No TL;DR section._")}</div>`
+        : `<div class="empty">Research brief is being prepared on the next run.</div>`}
+      <div style="margin-top:12px; display:flex; gap:8px"><button class="btn primary" data-id="${esc(a.ID)}" data-open="research">Open full brief</button><button class="btn" data-id="${esc(a.ID)}">Application details</button></div></div></div>`; }).join("")
+    : `<div class="card"><div class="body empty">When a company moves you to a recruiter screen or interview, a full research brief appears here: company, news, culture, likely questions with answers from your real experience, salary benchmarks.</div></div>`;
+
+  // questions
+  $("#qlist").innerHTML = openQ.length ? openQ.map(q=>`<li><div class="date">#${esc(q["#"])}</div><div class="grow"><div class="t">${esc(q.Question)}</div><div class="d">${q.Date?"Asked "+fmtDate(q.Date):"From profile/open_questions.md"}${q["Blocking Job"]?` · blocking ${esc((byId[q["Blocking Job"]]||{}).Company||q["Blocking Job"])}`:""}</div></div></li>`).join("")
+    : `<li class="empty">No open questions.</li>`;
+
+  // runs
+  const runs=(D.runs||[]).slice().reverse();
+  $("#runbody").innerHTML = runs.length ? runs.map(r=>`<tr style="cursor:default"><td class="date">${esc(r.Date)}</td><td>${esc(r.Mode)}</td><td class="num">${esc(r.Reviewed)}</td><td class="num">${esc(r.Qualified)}</td><td class="num"><b>${esc(r.Submitted)}</b></td><td class="num">${esc(r.Blocked)}</td><td class="num">${esc(r["Email Updates"])}</td><td>${esc(r.Warnings||"")}</td><td class="small">${esc(r.Notes||"")}</td></tr>`).join("")
+    : `<tr><td colspan="9" class="empty">No runs yet. The first scheduled run will appear here.</td></tr>`;
+
+  // drawer
+  const drawer=$("#drawer"), scrim=$("#scrim");
+  function close(){ drawer.classList.remove("on"); scrim.classList.remove("on"); drawer.setAttribute("aria-hidden","true"); }
+  scrim.onclick=close; $("#d-close").onclick=close; document.addEventListener("keydown",e=>{ if(e.key==="Escape") close(); });
+  function open(id, focus){
+    const a=byId[id]; if(!a) return;
+    $("#d-title").textContent=`${a.Company} — ${a.Role}`;
+    $("#d-sub").innerHTML=`${pillFor(a.Status)} <span class="muted small" style="margin-left:6px">${esc(a.ID)} · applied ${fmtDate(a["Date Applied"])}</span>`;
+    const subs=[["Company potential","Company Potential"],["Role fit","Role Fit"],["Culture","Culture"],["Location","Location Score"],["Salary fit","Salary Fit"]];
+    const folder = a.Folder ? "../"+String(a.Folder).replace(/\\/g,"/") : null;
+    const hist=(D.history||[]).filter(h=>h.ID===id);
+    let html = `<div class="facts">
+      ${[["Lane",a.Lane],["Location",a.Location],["Work model",a["Work Model"]],["Seniority",a.Seniority],["Industry",a.Industry],["ATS score",a["ATS Score"]?a["ATS Score"]+" / 100":""],["Follow-up due",a["Follow-up Due"]],["Outreach",[a["Outreach Status"],a["Outreach Channel"],a["Outreach Date"]?fmtDate(a["Outreach Date"]):""].filter(Boolean).join(" · ")],["Stage / size",[a["Company Stage"],a["Company Size"]].filter(Boolean).join(" · ")],["Salary info",a["Salary Info"]],["Email status",stageOf(a)],["Receipt",a.Receipt],["Company reply",a["Company Reply"]],["Recruiter",[a.Recruiter,a["Recruiter Email"]].filter(Boolean).join(" · ")],["Referral",[a["Referral Contact"],a["Referral Status"]].filter(Boolean).join(" · ")],["Next action",[a["Next Action"],a["Next Action Date"]?fmtDate(a["Next Action Date"]):""].filter(Boolean).join(" · ")]]
+        .map(([k,v])=>`<div><div class="k">${k}</div><div class="v">${esc(v||"—")}</div></div>`).join("")}</div>`;
+    if(a["Job URL"]) html+=`<a class="btn" href="${esc(a["Job URL"])}" target="_blank" rel="noopener">Open job posting ↗</a> `;
+    if(folder) html+=`<a class="btn" href="${esc(folder)}/" target="_blank">Open application folder</a>`;
+    if(num(a["Overall Score"])!==null){
+      html+=`<div class="section">Score · ${num(a["Overall Score"]).toFixed(1)} / 10</div><div class="subscores">${subs.map(([l,k])=>{const v=num(a[k]); return `<div class="muted">${l}</div><div class="fbar"><span style="width:${(v||0)*10}%"></span></div><div style="text-align:right;font-weight:600">${v===null?"—":v}</div>`;}).join("")}</div>`;
+      if(a["Score Notes"]) html+=`<p class="small muted" style="margin-top:10px">${esc(a["Score Notes"])}</p>`;
+    }
+    html+=`<div class="section">What was sent</div>`;
+    if(a._files && a._files.length) html+=`<div class="files">${a._files.map(f=>`<a href="${esc(folder)}/${encodeURIComponent(f)}" target="_blank">${esc(f)}</a>`).join("")}</div>`;
+    else html+=`<div class="muted small">${a.Folder?"Folder is empty.":"No files recorded (applied before JobHunter)."}</div>`;
+    if(a._cover_letter) html+=`<div class="section">Cover letter</div><pre class="letter">${esc(a._cover_letter)}</pre>`;
+    if(a._research) html+=`<div class="section" id="d-research">Research brief</div><div class="md">${mdToHtml(a._research)}</div>`;
+    html+=`<div class="section">Timeline</div><ul class="timeline">${hist.map(h=>`<li><div class="small"><b>${esc(h.To)}</b> <span class="muted">· ${esc(h.Date)} · ${esc(h.Source)}</span></div>${h.Evidence?`<div class="small muted">${esc(h.Evidence)}</div>`:""}</li>`).join("")}</ul>`;
+    if(a["Last Email"]) html+=`<div class="section">Last email</div><p class="small">${esc(a["Last Email"])}</p>`;
+    if(a.Notes) html+=`<div class="section">Notes</div><p class="small">${esc(a.Notes)}</p>`;
+    $("#d-body").innerHTML=html;
+    drawer.classList.add("on"); scrim.classList.add("on"); drawer.setAttribute("aria-hidden","false");
+    drawer.scrollTop=0; if(focus==="research"){ const r=$("#d-research"); if(r) r.scrollIntoView(); }
+  }
+  document.body.addEventListener("click",e=>{ const el=e.target.closest("[data-id]"); if(el && !drawer.contains(el)) open(el.dataset.id, el.dataset.open); });
+
+  // tiny markdown renderer (headings, lists, tables, bold/italic, links, code)
+  function inline(s){ return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/(^|[^\w])_([^_]+)_(?=[^\w]|$)/g,"$1<i>$2</i>")
+      .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>'); }
+  function mdToHtml(md){
+    const lines=String(md).replace(/\r/g,"").split("\n"); let out="", list=false, table=null;
+    const flush=()=>{ if(list){out+="</ul>"; list=false;} if(table){ out+="<table>"+table.map((r,i)=>"<tr>"+r.map(c=>i===0?`<th>${inline(c)}</th>`:`<td>${inline(c)}</td>`).join("")+"</tr>").join("")+"</table>"; table=null; } };
+    for(const raw of lines){ const l=raw.trimEnd();
+      if(/^\s*\|/.test(l)){ if(list){out+="</ul>";list=false;} const cells=l.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim()); if(cells.every(c=>/^:?-{2,}:?$/.test(c))) continue; (table=table||[]).push(cells); continue; }
+      if(table) flush();
+      const h=l.match(/^(#{1,4})\s+(.*)/); if(h){ flush(); out+=`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`; continue; }
+      const li=l.match(/^\s*(?:[-*]|\d+\.)\s+(.*)/); if(li){ if(!list){out+="<ul>"; list=true;} out+=`<li>${inline(li[1])}</li>`; continue; }
+      if(!l.trim()){ flush(); continue; }
+      flush(); out+=`<p>${inline(l)}</p>`; }
+    flush(); return out;
+  }
+
+  (function renderInsights(){
+    const I = D.insights || {}; const t = (I.tables||{}); const lanes = t["Lane"] || [];
+    const pct = r => r.positive_rate==null ? "n/a" : Math.round(r.positive_rate*100)+"%"+(r.enough_data?"":" ·early");
+    const el = document.getElementById("ins-lanes"); if(!el) return;
+    document.getElementById("ins-note").textContent = I.generated ? ("reviewed "+I.generated+" · "+(I.decided||0)+" decided outcomes") : "run scripts/learn.py review";
+    el.innerHTML = "<tr><th style='text-align:left'>Lane</th><th>Sent</th><th>Interest</th><th>Rejected</th><th>Silent</th><th>Rate</th></tr>" +
+      lanes.map(r=>`<tr><td>${esc(r.group)}</td><td>${r.n}</td><td>${r.positive}</td><td>${r.rejected}</td><td>${r.silent}</td><td>${pct(r)}</td></tr>`).join("");
+    document.getElementById("ins-sugg").innerHTML = (I.suggestions||["No review yet."]).map(s=>`<li><div class="grow d">${esc(s)}</div></li>`).join("");
+  })();
+})();
+</script>
+</body>
+</html>
